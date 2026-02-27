@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Respiration & Exchange of Gases | Pro Portfolio</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary-glow: #0ea5e9;
+            --secondary-glow: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 15% 50%, rgba(14, 165, 233, 0.1), transparent 25%),
+                              radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.1), transparent 25%);
+        }
+
+        /* Animated Header */
+        header {
+            text-align: center;
+            padding: 15vh 20px 10vh;
+            animation: fadeIn 2s ease-in-out;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary-glow), var(--secondary-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        p.subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px 50px;
+        }
+
+        /* Glassmorphism Cards */
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .card:hover {
+            border-color: rgba(14, 165, 233, 0.4);
+            box-shadow: 0 10px 40px rgba(14, 165, 233, 0.15);
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2::before {
+            content: '';
+            display: block;
+            width: 12px;
+            height: 12px;
+            background: var(--primary-glow);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        ul li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        ul li::before {
+            content: '▹';
+            position: absolute;
+            left: 0;
+            color: var(--secondary-glow);
+            font-weight: bold;
+        }
+
+        /* Graph Container */
+        .graph-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        /* Modern Quiz Section */
+        .quiz-container {
+            margin-top: 20px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--primary-glow);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #334155;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        h3#question-text {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            background: #2dd4bf15;
+            border: 1px solid #2dd4bf30;
+            color: var(--text-main);
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1.05rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            background: rgba(14, 165, 233, 0.2);
+            border-color: var(--primary-glow);
+            transform: translateX(5px);
+        }
+
+        .correct {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: var(--secondary-glow) !important;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+        }
+
+        .wrong {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
+        }
+
+        #next-btn {
+            background: linear-gradient(135deg, var(--primary-glow), #0284c7);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            display: none;
+            margin-top: 25px;
+            margin-left: auto;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(14, 165, 233, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Human Physiology</h1>
+        <p class="subtitle">Interactive Notes & MCQs: Breathing and Exchange of Gases</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>Mechanism of Breathing</h2>
+            <ul>
+                <li>Breathing involves two stages: inspiration during which atmospheric air is drawn in and expiration by which the alveolar air is released out.</li>
+                <li>The movement of air into and out of the lungs is carried out by creating a pressure gradient between the lungs and the atmosphere.</li>
+                <li>Inspiration is initiated by the contraction of diaphragm which increases the volume of thoracic chamber.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Exchange of Gases</h2>
+            <ul>
+                <li>Alveoli are the primary sites of exchange of gases.</li>
+                <li>O2 and CO2 are exchanged by simple diffusion mainly based on pressure/concentration gradient.</li>
+                <li>The diffusion membrane is made up of three major layers: the thin squamous epithelium of alveoli, the endothelium of alveolar capillaries and the basement substance.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Transport of Gases</h2>
+            <ul>
+                <li>About 97 per cent of oxygen is transported by RBCs in the blood.</li>
+                <li>Nearly 70 per cent of carbon dioxide is transported as bicarbonate, while 20-25 per cent is carried by RBCs.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Oxygen Dissociation Curve</h2>
+            <p style="color: var(--text-muted); margin-bottom: 15px;">A sigmoid curve showing percentage saturation of haemoglobin with oxygen at different partial pressures.</p>
+            <div class="graph-container">
+                <canvas id="oxyChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Ultimate MCQ Practice</h2>
+            <div class="quiz-container">
+                <div class="quiz-header">
+                    <span id="q-counter">Question 1/50</span>
+                    <span id="score-text">Score: 0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-bar"></div>
+                </div>
+                
+                <h3 id="question-text">Loading question...</h3>
+                <div id="options-container"></div>
+                <button id="next-btn" onclick="nextQuestion()">Next Question ➔</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SCROLL ANIMATION ---
+        document.addEventListener("DOMContentLoaded", function() {
+            const cards = document.querySelectorAll('.card');
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            cards.forEach(card => observer.observe(card));
+        });
+
+        // --- CHART JS ---
+        const ctx = document.getElementById('oxyChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [0, 20, 40, 60, 80, 100],
+                datasets: [{
+                    label: '% Saturation of Haemoglobin',
+                    data: [0, 30, 75, 90, 97, 100],
+                    borderColor: '#0ea5e9',
+                    backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                    borderWidth: 4,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#10b981',
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: '#334155', font: { family: 'Poppins' } } }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Partial pressure of oxygen (mm Hg)', color: '#64748b' },
+                        ticks: { color: '#64748b' }
+                    },
+                    y: {
+                        title: { display: true, text: '% Saturation', color: '#64748b' },
+                        min: 0, max: 100,
+                        ticks: { color: '#64748b' }
+                    }
+                }
+            }
+        });
+
+        // --- QUIZ JS ---
+        const quizData = [
+            { q: "1. The process of exchange of O2 from the atmosphere with CO2 produced by the cells is called?", options: ["Cellular respiration", "Breathing", "Digestion", "Circulation"], ans: 1 },
+            { q: "2. Lower invertebrates like sponges and coelenterates exchange gases by?", options: ["Gills", "Lungs", "Simple diffusion", "Tracheal tubes"], ans: 2 },
+            { q: "3. Earthworms use which structure for respiration?", options: ["Moist cuticle", "Gills", "Lungs", "Spiracles"], ans: 0 },
+            { q: "4. Insects transport atmospheric air within the body using?", options: ["Gills", "Network of tubes", "Skin", "Lungs"], ans: 1 },
+            { q: "5. Amphibians like frogs can respire through lungs and?", options: ["Moist skin", "Gills", "Scales", "Trachea"], ans: 0 },
+            { q: "6. The cartilaginous box which helps in sound production is called?", options: ["Pharynx", "Trachea", "Larynx", "Epiglottis"], ans: 2 },
+            { q: "7. During swallowing, the glottis is covered by a thin flap called?", options: ["Vocal cord", "Epiglottis", "Pharynx", "Bronchus"], ans: 1 },
+            { q: "8. Trachea divides into right and left primary bronchi at the level of which vertebra?", options: ["3rd thoracic", "5th thoracic", "7th cervical", "1st lumbar"], ans: 1 },
+            { q: "9. The very thin, irregular-walled and vascularised bag-like structures are called?", options: ["Bronchioles", "Trachea", "Alveoli", "Pleura"], ans: 2 },
+            { q: "10. Lungs are covered by a double-layered membrane called?", options: ["Pericardium", "Peritoneum", "Pleura", "Meninges"], ans: 2 },
+            { q: "11. The fluid between pleural membranes helps to?", options: ["Exchange gases", "Reduce friction", "Produce RBCs", "Filter air"], ans: 1 },
+            { q: "12. The conducting part of the respiratory system starts from external nostrils up to?", options: ["Alveoli", "Primary bronchi", "Terminal bronchioles", "Trachea"], ans: 2 },
+            { q: "13. Which part is the site of actual diffusion of O2 and CO2?", options: ["Conducting part", "Exchange part (Alveoli)", "Trachea", "Nasal chamber"], ans: 1 },
+            { q: "14. The thoracic chamber is formed ventrally by?", options: ["Vertebral column", "Ribs", "Diaphragm", "Sternum"], ans: 3 },
+            { q: "15. Inspiration occurs when intra-pulmonary pressure is?", options: ["Higher than atmospheric", "Less than atmospheric", "Equal to atmospheric", "Zero"], ans: 1 },
+            { q: "16. Expiration is initiated when intra-pulmonary pressure becomes?", options: ["Lower", "Negative", "Higher than atmospheric", "Constant"], ans: 2 },
+            { q: "17. Which muscle's contraction initiates inspiration?", options: ["Biceps", "Diaphragm", "Abdominal", "Pectoral"], ans: 1 },
+            { q: "18. On average, a healthy human breathes how many times per minute?", options: ["70-72", "12-16", "20-25", "30-40"], ans: 1 },
+            { q: "19. The volume of air inspired or expired during a normal respiration is called?", options: ["Tidal Volume (TV)", "Vital Capacity", "Residual Volume", "IRV"], ans: 0 },
+            { q: "20. What is the approximate Tidal Volume (TV) for a healthy man?", options: ["1000 mL", "500 mL", "2500 mL", "6000 mL"], ans: 1 },
+            { q: "21. Volume of air remaining in lungs even after forcible expiration is?", options: ["ERV", "RV (Residual Volume)", "TV", "IRV"], ans: 1 },
+            { q: "22. The maximum volume of air a person can breathe in after a forced expiration is?", options: ["Total Lung Capacity", "Vital Capacity (VC)", "Functional Residual Capacity", "Expiratory Capacity"], ans: 1 },
+            { q: "23. Solubility of CO2 is how many times higher than that of O2?", options: ["2-5 times", "10-15 times", "20-25 times", "50 times"], ans: 2 },
+            { q: "24. The diffusion membrane consists of how many major layers?", options: ["Two", "Three", "Four", "One"], ans: 1 },
+            { q: "25. Partial pressure of O2 (pO2) in oxygenated blood is?", options: ["40 mm Hg", "95 mm Hg", "104 mm Hg", "159 mm Hg"], ans: 1 },
+            { q: "26. Partial pressure of CO2 (pCO2) in deoxygenated blood is?", options: ["40 mm Hg", "45 mm Hg", "0.3 mm Hg", "104 mm Hg"], ans: 1 },
+            { q: "27. About 97% of O2 is transported by?", options: ["Plasma", "WBCs", "RBCs", "Platelets"], ans: 2 },
+            { q: "28. What percentage of CO2 is transported as bicarbonate?", options: ["7%", "20-25%", "70%", "97%"], ans: 2 },
+            { q: "29. Oxygen binds with haemoglobin to form?", options: ["Carbamino-haemoglobin", "Oxyhaemoglobin", "Carboxyhaemoglobin", "Methaemoglobin"], ans: 1 },
+            { q: "30. Each haemoglobin molecule can carry a maximum of how many O2 molecules?", options: ["Two", "Three", "Four", "Six"], ans: 2 },
+            { q: "31. The shape of the Oxygen dissociation curve is?", options: ["Straight line", "Parabola", "Hyperbola", "Sigmoid"], ans: 3 },
+            { q: "32. In tissues, which conditions favor dissociation of O2 from oxyhaemoglobin?", options: ["Low pO2, High pCO2", "High pO2, Low pCO2", "Low H+ concentration", "Low temperature"], ans: 0 },
+            { q: "33. Every 100 ml of oxygenated blood delivers around how much O2 to tissues?", options: ["4 ml", "5 ml", "10 ml", "20 ml"], ans: 1 },
+            { q: "34. CO2 is carried by haemoglobin as?", options: ["Oxyhaemoglobin", "Carbamino-haemoglobin", "Bicarbonate", "Carbonic acid"], ans: 1 },
+            { q: "35. Which enzyme is present in very high concentration in RBCs?", options: ["Amylase", "Lipase", "Carbonic anhydrase", "Pepsin"], ans: 2 },
+            { q: "36. Every 100 ml of deoxygenated blood delivers how much CO2 to alveoli?", options: ["4 ml", "5 ml", "10 ml", "15 ml"], ans: 0 },
+            { q: "37. Respiratory rhythm centre is primarily located in which brain region?", options: ["Cerebrum", "Cerebellum", "Medulla", "Hypothalamus"], ans: 2 },
+            { q: "38. Pneumotaxic centre is present in the?", options: ["Pons region", "Medulla", "Spinal cord", "Thalamus"], ans: 0 },
+            { q: "39. Chemosensitive area is highly sensitive to?", options: ["Oxygen", "CO2 and Hydrogen ions", "Nitrogen", "Glucose"], ans: 1 },
+            { q: "40. Receptors associated with aortic arch recognize changes in?", options: ["O2 only", "CO2 and H+ concentration", "Blood pressure only", "Temperature"], ans: 1 },
+            { q: "41. Difficulty in breathing causing wheezing due to inflammation of bronchi is?", options: ["Emphysema", "Asthma", "Fibrosis", "Tuberculosis"], ans: 1 },
+            { q: "42. Emphysema is a chronic disorder where?", options: ["Bronchi are inflamed", "Alveolar walls are damaged", "Blood vessels rupture", "Pleural fluid increases"], ans: 1 },
+            { q: "43. One of the major causes of Emphysema is?", options: ["Bacterial infection", "Cigarette smoking", "Dust", "Viral infection"], ans: 1 },
+            { q: "44. Occupational respiratory disorders often lead to?", options: ["Asthma", "Fibrosis", "Anemia", "Jaundice"], ans: 1 },
+            { q: "45. Total Lung Capacity (TLC) includes?", options: ["RV + ERV + TV + IRV", "TV + IRV", "ERV + RV", "TV + ERV"], ans: 0 },
+            { q: "46. Inspiratory Capacity (IC) is?", options: ["TV + ERV", "TV + IRV", "ERV + RV", "VC + RV"], ans: 1 },
+            { q: "47. Expiratory Capacity (EC) is?", options: ["TV + IRV", "TV + ERV", "ERV + RV", "TLC - RV"], ans: 1 },
+            { q: "48. Functional Residual Capacity (FRC) includes?", options: ["ERV + RV", "TV + ERV", "TV + IRV", "VC - ERV"], ans: 0 },
+            { q: "49. Partial pressure of oxygen in Alveoli is?", options: ["40 mm Hg", "95 mm Hg", "104 mm Hg", "159 mm Hg"], ans: 2 },
+            { q: "50. About 7% of CO2 is carried in which state?", options: ["Bound to RBC", "As bicarbonate", "Dissolved state in plasma", "Bound to WBC"], ans: 2 }
+        ];
+
+        let currentQues = 0;
+        let userScore = 0;
+
+        const quesText = document.getElementById("question-text");
+        const optionsContainer = document.getElementById("options-container");
+        const nextBtn = document.getElementById("next-btn");
+        const scoreText = document.getElementById("score-text");
+        const qCounter = document.getElementById("q-counter");
+        const progressBar = document.getElementById("progress-bar");
+
+        function loadQuestion() {
+            nextBtn.style.display = "none";
+            optionsContainer.innerHTML = "";
+            
+            // Update Progress Bar
+            const progress = ((currentQues) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            if(currentQues >= quizData.length) {
+                quesText.innerHTML = `🎉 Quiz Completed!<br><br>Your Final Score: ${userScore} / ${quizData.length}`;
+                qCounter.innerText = "Completed";
+                return;
+            }
+
+            let current = quizData[currentQues];
+            quesText.innerText = current.q;
+            qCounter.innerText = `Question ${currentQues + 1}/${quizData.length}`;
+            scoreText.innerText = `Score: ${userScore}`;
+
+            current.options.forEach((opt, index) => {
+                let btn = document.createElement("button");
+                btn.innerText = opt;
+                btn.classList.add("option-btn");
+                btn.onclick = () => checkAnswer(btn, index, current.ans);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(btn, selected, correct) {
+            let allBtns = optionsContainer.querySelectorAll(".option-btn");
+            allBtns.forEach(b => b.onclick = null); 
+            
+            if(selected === correct) {
+                btn.classList.add("correct");
+                userScore++;
+            } else {
+                btn.classList.add("wrong");
+                allBtns[correct].classList.add("correct");
+            }
+            scoreText.innerText = `Score: ${userScore}`;
+            nextBtn.style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQues++;
+            loadQuestion();
+        }
+
+        setTimeout(loadQuestion, 300);
+    </script>
+</body>
+</html>
